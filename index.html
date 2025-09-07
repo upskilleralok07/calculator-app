@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .display {
+            background: #0f0f1e;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: right;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .previous-operand {
+            color: #888;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .current-operand {
+            color: #fff;
+            font-size: 28px;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .mode-indicator {
+            color: #4a7c59;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            padding: 20px 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            background: #2a2a3e;
+            color: #fff;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .number {
+            background: #3a3a5e;
+        }
+
+        .number:hover {
+            background: #4a4a6e;
+        }
+
+        .operator {
+            background: #f39c12;
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+
+        .operator:hover {
+            background: #f1c40f;
+        }
+
+        .function {
+            background: #8e44ad;
+            font-size: 14px;
+        }
+
+        .function:hover {
+            background: #9b59b6;
+        }
+
+        .equals {
+            background: #27ae60;
+            grid-column: span 1;
+            font-weight: bold;
+        }
+
+        .equals:hover {
+            background: #2ecc71;
+        }
+
+        .clear {
+            background: #e74c3c;
+        }
+
+        .clear:hover {
+            background: #c0392b;
+        }
+
+        .mode {
+            background: #3498db;
+            font-size: 12px;
+        }
+
+        .mode:hover {
+            background: #2980b9;
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 480px) {
+            button {
+                padding: 15px 5px;
+                font-size: 14px;
+            }
+            
+            .function {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display">
+            <div class="mode-indicator" id="modeIndicator">DEG</div>
+            <div class="previous-operand" id="previousOperand"></div>
+            <div class="current-operand" id="currentOperand">0</div>
+        </div>
+        <div class="buttons">
+            <!-- First Row -->
+            <button class="mode" onclick="toggleMode()">DEG/RAD</button>
+            <button class="function" onclick="appendFunction('sin(')">sin</button>
+            <button class="function" onclick="appendFunction('cos(')">cos</button>
+            <button class="function" onclick="appendFunction('tan(')">tan</button>
+            <button class="clear" onclick="clearAll()">AC</button>
+            
+            <!-- Second Row -->
+            <button class="function" onclick="appendFunction('asin(')">sin⁻¹</button>
+            <button class="function" onclick="appendFunction('acos(')">cos⁻¹</button>
+            <button class="function" onclick="appendFunction('atan(')">tan⁻¹</button>
+            <button class="function" onclick="appendFunction('log(')">log</button>
+            <button class="function" onclick="appendFunction('ln(')">ln</button>
+            
+            <!-- Third Row -->
+            <button class="function" onclick="appendOperator('^')">x^y</button>
+            <button class="function" onclick="appendFunction('sqrt(')">√</button>
+            <button class="function" onclick="appendNumber('π')">π</button>
+            <button class="function" onclick="appendNumber('e')">e</button>
+            <button class="function" onclick="factorial()">x!</button>
+            
+            <!-- Fourth Row -->
+            <button class="function" onclick="appendOperator('(')">(</button>
+            <button class="function" onclick="appendOperator(')')">)</button>
+            <button class="function" onclick="appendOperator('%')">%</button>
+            <button class="operator" onclick="appendOperator('/')">÷</button>
+            <button class="clear" onclick="deleteLast()">DEL</button>
+            
+            <!-- Fifth Row -->
+            <button class="number" onclick="appendNumber('7')">7</button>
+            <button class="number" onclick="appendNumber('8')">8</button>
+            <button class="number" onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperator('*')">×</button>
+            <button class="function" onclick="changeSign()">+/-</button>
+            
+            <!-- Sixth Row -->
+            <button class="number" onclick="appendNumber('4')">4</button>
+            <button class="number" onclick="appendNumber('5')">5</button>
+            <button class="number" onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="appendOperator('-')">−</button>
+            <button class="function" onclick="inverse()">1/x</button>
+            
+            <!-- Seventh Row -->
+            <button class="number" onclick="appendNumber('1')">1</button>
+            <button class="number" onclick="appendNumber('2')">2</button>
+            <button class="number" onclick="appendNumber('3')">3</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+            <button class="equals" onclick="calculate()" rowspan="2">=</button>
+            
+            <!-- Eighth Row -->
+            <button class="number zero" onclick="appendNumber('0')">0</button>
+            <button class="number" onclick="appendNumber('.')">.</button>
+            <button class="function" onclick="appendNumber('E')">EXP</button>
+        </div>
+    </div>
+
+    <script>
+        let currentOperand = '0';
+        let previousOperand = '';
+        let isDegree = true;
+        let shouldResetScreen = false;
+
+        function updateDisplay() {
+            document.getElementById('currentOperand').textContent = currentOperand;
+            document.getElementById('previousOperand').textContent = previousOperand;
+            document.getElementById('modeIndicator').textContent = isDegree ? 'DEG' : 'RAD';
+        }
+
+        function clearAll() {
+            currentOperand = '0';
+            previousOperand = '';
+            shouldResetScreen = false;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentOperand.length > 1) {
+                currentOperand = currentOperand.slice(0, -1);
+            } else {
+                currentOperand = '0';
+            }
+            updateDisplay();
+        }
+
+        function appendNumber(num) {
+            if (shouldResetScreen) {
+                currentOperand = '0';
+                shouldResetScreen = false;
+            }
+            
+            if (num === 'π') {
+                if (currentOperand === '0') {
+                    currentOperand = Math.PI.toString();
+                } else {
+                    currentOperand += '*' + Math.PI.toString();
+                }
+            } else if (num === 'e') {
+                if (currentOperand === '0') {
+                    currentOperand = Math.E.toString();
+                } else {
+                    currentOperand += '*' + Math.E.toString();
+                }
+            } else if (num === 'E') {
+                currentOperand += 'E';
+            } else if (num === '.') {
+                if (!currentOperand.includes('.')) {
+                    currentOperand += num;
+                }
+            } else {
+                if (currentOperand === '0') {
+                    currentOperand = num;
+                } else {
+                    currentOperand += num;
+                }
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (shouldResetScreen) {
+                shouldResetScreen = false;
+            }
+            
+            if (currentOperand === '0' && op !== '(' && op !== ')') {
+                return;
+            }
+            
+            currentOperand += op;
+            updateDisplay();
+        }
+
+        function appendFunction(func) {
+            if (currentOperand === '0') {
+                currentOperand = func;
+            } else {
+                currentOperand += func;
+            }
+            shouldResetScreen = false;
+            updateDisplay();
+        }
+
+        function toggleMode() {
+            isDegree = !isDegree;
+            updateDisplay();
+        }
+
+        function changeSign() {
+            if (currentOperand !== '0') {
+                if (currentOperand.startsWith('-')) {
+                    currentOperand = currentOperand.substring(1);
+                } else {
+                    currentOperand = '-' + currentOperand;
+                }
+                updateDisplay();
+            }
+        }
+
+        function inverse() {
+            try {
+                let result = evaluate(currentOperand);
+                currentOperand = (1 / result).toString();
+                shouldResetScreen = true;
+                updateDisplay();
+            } catch (e) {
+                currentOperand = 'Error';
+                shouldResetScreen = true;
+                updateDisplay();
+            }
+        }
+
+        function factorial() {
+            try {
+                let n = evaluate(currentOperand);
+                if (n < 0 || n % 1 !== 0) {
+                    throw new Error('Invalid input for factorial');
+                }
+                let result = 1;
+                for (let i = 2; i <= n; i++) {
+                    result *= i;
+                }
+                currentOperand = result.toString();
+                shouldResetScreen = true;
+                updateDisplay();
+            } catch (e) {
+                currentOperand = 'Error';
+                shouldResetScreen = true;
+                updateDisplay();
+            }
+        }
+
+        function evaluate(expr) {
+            // Replace mathematical functions and constants
+            expr = expr.replace(/sin\(/g, 'Math.sin(');
+            expr = expr.replace(/cos\(/g, 'Math.cos(');
+            expr = expr.replace(/tan\(/g, 'Math.tan(');
+            expr = expr.replace(/asin\(/g, 'Math.asin(');
+            expr = expr.replace(/acos\(/g, 'Math.acos(');
+            expr = expr.replace(/atan\(/g, 'Math.atan(');
+            expr = expr.replace(/sqrt\(/g, 'Math.sqrt(');
+            expr = expr.replace(/log\(/g, 'Math.log10(');
+            expr = expr.replace(/ln\(/g, 'Math.log(');
+            expr = expr.replace(/\^/g, '**');
+            expr = expr.replace(/E/g, 'e');
+            
+            // Handle percentage
+            expr = expr.replace(/(\d+)%/g, '($1/100)');
+            
+            // Convert to radians if in degree mode for trig functions
+            if (isDegree) {
+                expr = expr.replace(/Math\.sin\((.*?)\)/g, (match, p1) => {
+                    return `Math.sin((${p1}) * Math.PI / 180)`;
+                });
+                expr = expr.replace(/Math\.cos\((.*?)\)/g, (match, p1) => {
+                    return `Math.cos((${p1}) * Math.PI / 180)`;
+                });
+                expr = expr.replace(/Math\.tan\((.*?)\)/g, (match, p1) => {
+                    return `Math.tan((${p1}) * Math.PI / 180)`;
+                });
+                expr = expr.replace(/Math\.asin\((.*?)\)/g, (match, p1) => {
+                    return `(Math.asin(${p1}) * 180 / Math.PI)`;
+                });
+                expr = expr.replace(/Math\.acos\((.*?)\)/g, (match, p1) => {
+                    return `(Math.acos(${p1}) * 180 / Math.PI)`;
+                });
+                expr = expr.replace(/Math\.atan\((.*?)\)/g, (match, p1) => {
+                    return `(Math.atan(${p1}) * 180 / Math.PI)`;
+                });
+            }
+            
+            return Function('"use strict"; return (' + expr + ')')();
+        }
+
+        function calculate() {
+            previousOperand = currentOperand + ' =';
+            try {
+                let result = evaluate(currentOperand);
+                currentOperand = result.toString();
+                shouldResetScreen = true;
+            } catch (e) {
+                currentOperand = 'Error';
+                shouldResetScreen = true;
+            }
+            updateDisplay();
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
+            if (e.key === '.') appendNumber('.');
+            if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') appendOperator(e.key);
+            if (e.key === 'Enter' || e.key === '=') calculate();
+            if (e.key === 'Backspace') deleteLast();
+            if (e.key === 'Escape') clearAll();
+            if (e.key === '(' || e.key === ')') appendOperator(e.key);
+        });
+
+        updateDisplay();
+    </script>
+</body>
+</html>
